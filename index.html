@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Organograma de Logística – Oliveira Materiais de Construção (2025)</title>
+<style>
+  :root{
+    --green:#1b7d3c;           /* Verde institucional aprox */
+    --green-600:#176a34;
+    --amber:#d69500;           /* Âmbar para “Dono do ...” */
+    --bg:#ffffff;
+    --ink:#0f172a;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --card:#ffffff;
+    --shadow:0 6px 20px rgba(0,0,0,.08);
+  }
+
+  /* Impressão A4 paisagem */
+  @page{ size:A4 landscape; margin:12mm; }
+  @media print{
+    .no-print{ display:none !important; }
+    body{ background:#fff !important; }
+    .sheet{ box-shadow:none !important; margin:0 !important; }
+    .tabs{ display:none !important; }
+    .page-title{ margin-top:0 !important; }
+  }
+
+  html,body{
+    background:#f6f7f9;
+    color:var(--ink);
+    font-family:Inter, "Segoe UI", Roboto, system-ui, Arial, sans-serif;
+    line-height:1.35;
+  }
+  .sheet{
+    width:297mm; min-height:210mm; margin:14mm auto;
+    background:var(--bg); box-shadow:var(--shadow);
+    padding:14mm 14mm 20mm; position:relative; border-radius:12px;
+  }
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin-bottom:8mm;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo svg{ height:26px; }
+  .titlewrap{ flex:1; text-align:center; }
+  .titlewrap h1{ margin:0; font-size:18pt; font-weight:800; letter-spacing:.2px; }
+  .titlewrap .sub{ color:var(--muted); font-size:10pt; margin-top:3px; }
+
+  .actions{ display:flex; gap:8px; }
+  .btn{
+    border:1px solid var(--line); background:#fff; padding:8px 12px;
+    border-radius:10px; font-size:10pt; cursor:pointer;
+    box-shadow:0 1px 2px rgba(0,0,0,.05);
+  }
+  .btn.primary{ background:var(--green); color:#fff; border-color:transparent; }
+
+  /* Tabs de páginas */
+  .tabs{ display:flex; gap:8px; margin:-6mm 0 6mm 0; }
+  .tab{
+    padding:8px 12px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; cursor:pointer; font-size:10pt; color:#0f172a;
+  }
+  .tab.active{ background:#e9f5ee; border-color:#d9efe2; color:#0a3b22; font-weight:700; }
+  .page{ display:none; }
+  .page.active{ display:block; }
+
+  /* Cartões 3D */
+  .card{
+    background:var(--card); border-radius:14px; border:1px solid #f0f0f0;
+    box-shadow:0 3px 10px rgba(0,0,0,.04);
+    padding:10px 12px;
+  }
+  .role{ font-size:11pt; font-weight:800; color:#0f172a; }
+  .badge{
+    display:inline-block; margin-top:6px; padding:2px 8px; border-radius:999px;
+    font-size:9pt; font-weight:700; background:#f3f4f6; color:#374151; border:1px solid #e5e7eb;
+  }
+  .badge.amber{ background:#fff7e6; color:#8a5800; border-color:#f6e0b7; }
+
+  /* Visão compacta (Página 1) */
+  .grid-compact{
+    display:grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap:10px;
+  }
+  .block{
+    border-top:4px solid var(--green); border-radius:12px; padding:10px; background:#fafafa;
+  }
+  .block h3{ margin:2px 2px 8px; color:var(--green-600); font-size:11pt; }
+  .stack{ display:flex; flex-direction:column; gap:8px; }
+  .list{ display:flex; flex-direction:column; gap:6px; padding-left:10px; border-left:2px dashed #e6e6e6; margin-left:6px; }
+
+  /* Explorador interativo (Página 2) */
+  .toolbar{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+  .tree{ border:1px dashed #e6e6e6; border-radius:12px; padding:10px; background:#fcfcfc; }
+  .node{
+    display:flex; align-items:flex-start; gap:8px; margin:4px 0;
+  }
+  .toggle{
+    width:20px; height:20px; border-radius:6px; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    background:#fff; user-select:none; font-size:12px; line-height:1;
+  }
+  .children{ margin-left:24px; border-left:2px dashed #e6e6e6; padding-left:10px; display:none; }
+  .node.open > .children{ display:block; }
+
+  /* Destaques */
+  .owner{ color:#8a5800; font-weight:800; }
+
+  /* Painel de detalhes (drawer) */
+  .drawer-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,.28); display:none;
+  }
+  .drawer{
+    position:fixed; top:0; right:0; width:min(420px, 92vw); height:100vh;
+    background:#fff; box-shadow:-12px 0 30px rgba(0,0,0,.18);
+    transform:translateX(100%); transition:transform .28s ease;
+    display:flex; flex-direction:column;
+  }
+  .drawer.open{ transform:translateX(0); }
+  .drawer-header{
+    padding:14px 16px; border-bottom:1px solid #eee; display:flex; justify-content:space-between; align-items:center;
+  }
+  .drawer-title{ font-weight:800; font-size:12pt; }
+  .drawer-body{ padding:12px 16px; overflow:auto; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 10px; }
+  .chip{ background:#eef6f0; color:#0a3b22; border:1px solid #dbece0; padding:2px 8px; border-radius:999px; font-size:10pt; }
+  .ul{ margin:6px 0 0 16px; }
+  .ul li{ margin:3px 0; }
+
+  /* Rodapé barra verde */
+  footer{
+    position:absolute; left:0; right:0; bottom:0; padding:7mm 14mm;
+    background:var(--green); color:#fff; text-align:center; font-size:10.5pt; border-radius:0 0 12px 12px;
+  }
+
+  /* Responsividade */
+  @media screen and (max-width:1100px){
+    .sheet{ width:auto; min-height:auto; margin:0; border-radius:0; }
+    .grid-compact{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <header>
+    <!-- LOGO: substitua o conteúdo do <svg> pelo seu arquivo ou use <img src="logo.png"> -->
+    <div class="logo" title="Oliveira Materiais de Construção">
+      <svg viewBox="0 0 320 40" aria-hidden="true">
+        <rect x="0" y="8" width="42" height="24" rx="6" fill="#1b7d3c"/>
+        <text x="54" y="26" font-family="Inter, Segoe UI, Arial" font-size="22" font-weight="800" fill="#1b7d3c">OLIVEIRA</text>
+      </svg>
+    </div>
+
+    <div class="titlewrap">
+      <h1>Organograma de Logística – Oliveira Materiais de Construção (2025)</h1>
+      <div class="sub">Visão compacta + explorador por níveis (A4 paisagem)</div>
+    </div>
+
+    <div class="actions no-print">
+      <button class="btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">Topo</button>
+      <button class="btn primary" onclick="window.print()">Imprimir / PDF</button>
+    </div>
+  </header>
+
+  <div class="tabs no-print">
+    <button class="tab active" data-page="p1">Página 1 — Visão Compacta</button>
+    <button class="tab" data-page="p2">Página 2 — Explorador Interativo</button>
+  </div>
+
+  <!-- Página 1: Compacta por unidades -->
+  <section id="p1" class="page active">
+    <div class="stack" style="gap:10px; margin-bottom:10px;">
+      <div class="card" style="text-align:center;">
+        <div class="role">Direção / Sócios</div>
+      </div>
+      <div style="height:12px; width:2px; background:#e5e7eb; margin:0 auto;"></div>
+      <div class="card" style="text-align:center;">
+        <div class="role">Coordenação Geral de Logística</div>
+        <div class="badge amber">Dono do Resultado Logístico</div>
+      </div>
+    </div>
+
+    <div class="grid-compact">
+      <!-- LOJAS -->
+      <div class="block">
+        <h3>LOJAS (Estoque e Separação)</h3>
+        <div class="stack">
+          <div class="card">
+            <div class="role">Coordenador de Estoque de Loja</div>
+            <div class="badge amber">Dono da Acurácia e Inventário</div>
+            <div class="list" style="margin-top:6px;">
+              <div class="card"><div class="role">Separador – Loja Central</div></div>
+              <div class="card"><div class="role">Separador – Loja Secundária</div></div>
+              <div class="card"><div class="role">Separador – Loja Apoio A</div></div>
+              <div class="card"><div class="role">Separador – Loja Apoio B</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="role">Analista de Logística</div>
+            <div class="badge amber">Dono do Romaneio e Roteirização</div>
+          </div>
+          <div class="card">
+            <div class="role">Analista de Frota</div>
+            <div class="badge amber">Dono da Disponibilidade da Frota</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEPÓSITO CENTRAL -->
+      <div class="block">
+        <h3>DEPÓSITO CENTRAL</h3>
+        <div class="stack">
+          <div class="card">
+            <div class="role">Gerente de Depósito Central</div>
+            <div class="list" style="margin-top:6px;">
+              <div class="card">
+                <div class="role">Supervisor de Expedição e Recebimento</div>
+                <div class="badge amber">Dono da Antecipação de Cargas</div>
+                <div class="list" style="margin-top:6px;">
+                  <div class="card">
+                    <div class="role">Conferente Líder</div>
+                    <div class="list" style="margin-top:6px;">
+                      <div class="card"><div class="role">Conferentes de Pré-Carregamento</div></div>
+                      <div class="card"><div class="role">Operadores de Empilhadeira</div></div>
+                      <div class="card"><div class="role">Auxiliares de Expedição</div></div>
+                      <div class="card"><div class="role">Auxiliares de Organização e Limpeza de Pátio</div></div>
+                      <div class="card"><div class="role">Atendente de Pátio</div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card"><div class="role">Assistente de Logística</div></div>
+              <div class="card"><div class="role">Motoristas</div></div>
+              <div class="card"><div class="role">Ajudantes de Entrega</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEPÓSITO SECUNDÁRIO / COSTEIRA -->
+      <div class="block">
+        <h3>DEPÓSITO SECUNDÁRIO / COSTEIRA</h3>
+        <div class="stack">
+          <div class="card">
+            <div class="role">Gerente de Depósito Secundário / Costeira</div>
+            <div class="list" style="margin-top:6px;">
+              <div class="card"><div class="role">Conferente Multifuncional</div></div>
+              <div class="card"><div class="role">Ajudante de Carregamento</div></div>
+              <div class="card"><div class="role">Motoristas</div></div>
+              <div class="card"><div class="role">Ajudantes de Entrega</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- APOIOS -->
+      <div class="block">
+        <h3>DEPÓSITOS DE APOIO</h3>
+        <div class="stack">
+          <div class="card">
+            <div class="role">Responsáveis Locais – Depósitos de Apoio</div>
+            <div class="list" style="margin-top:6px;">
+              <div class="card">
+                <div class="role">Apoio A</div>
+                <div class="list" style="margin-top:6px;">
+                  <div class="card"><div class="role">Motorista</div></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="role">Apoio B</div>
+                <div class="list" style="margin-top:6px;">
+                  <div class="card"><div class="role">Motorista</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- grid-compact -->
+  </section>
+
+  <!-- Página 2: Explorador -->
+  <section id="p2" class="page">
+    <div class="toolbar no-print">
+      <button class="btn" id="expandAll">Expandir tudo</button>
+      <button class="btn" id="collapseAll">Recolher tudo</button>
+      <button class="btn" id="goTop">Ir ao topo</button>
+    </div>
+    <div id="tree" class="tree"></div>
+  </section>
+
+  <footer>Oliveira Materiais de Construção – Logística</footer>
+</div>
+
+<!-- Drawer de detalhes -->
+<div id="drawerBackdrop" class="drawer-backdrop"></div>
+<aside id="drawer" class="drawer" aria-hidden="true">
+  <div class="drawer-header">
+    <div class="drawer-title" id="drawerTitle">Função</div>
+    <button class="btn" onclick="closeDrawer()">Fechar</button>
+  </div>
+  <div class="drawer-body">
+    <div class="chips" id="drawerChips"></div>
+    <div id="drawerContent"></div>
+  </div>
+</aside>
+
+<script>
+/** =========================
+ * DADOS DO ORGANOGRAMA
+ * (edite aqui se precisar ajustar nomes/itens)
+ * ========================= */
+const ORG = {
+  title: "Direção / Sócios",
+  key: "direcao",
+  details: {
+    owner: null,
+    responsibilities: [
+      "Definição de diretrizes estratégicas e metas globais",
+      "Aprovação de orçamento e investimentos logísticos"
+    ]
+  },
+  children: [
+    {
+      title: "Coordenação Geral de Logística",
+      key: "coordenacao",
+      owner: "Dono do Resultado Logístico",
+      details: {
+        owner: "Resultado Logístico",
+        responsibilities: [
+          "Performance logística (OTIF, lead time, custo/km)",
+          "Integração Frota × Estoque × Entregas × Controle",
+          "Governança de processos e melhoria contínua"
+        ]
+      },
+      children: [
+        {
+          title: "Analista de Logística",
+          key: "analista_log",
+          owner: "Dono do Romaneio e Roteirização",
+          details: {
+            owner: "Romaneio e Roteirização",
+            responsibilities: [
+              "Planejamento diário de cargas e rotas",
+              "Acompanhar produtividade e janela de entrega",
+              "Suporte ao depósito para priorização de pedidos"
+            ]
+          }
+        },
+        {
+          title: "Analista de Frota",
+          key: "analista_frota",
+          owner: "Dono da Disponibilidade da Frota",
+          details: {
+            owner: "Disponibilidade da Frota",
+            responsibilities: [
+              "Manutenção preventiva/corretiva e checklists",
+              "Abastecimento, documentação e telemetria",
+              "Planejamento de substituições e custos por veículo"
+            ]
+          }
+        },
+        {
+          title: "Coordenador de Estoque de Loja",
+          key: "coord_estoque",
+          owner: "Dono da Acurácia e Inventário",
+          details: {
+            owner: "Acurácia e Inventário",
+            responsibilities: [
+              "Gestão de inventários e acurácia por loja",
+              "Boas práticas de endereçamento e separação",
+              "Interface logística ↔ operação de loja"
+            ]
+          },
+          children: [
+            { title: "Separador – Loja Central", key: "sep_central" },
+            { title: "Separador – Loja Secundária", key: "sep_secundaria" },
+            { title: "Separador – Loja Apoio A", key: "sep_ap_a" },
+            { title: "Separador – Loja Apoio B", key: "sep_ap_b" }
+          ]
+        },
+        {
+          title: "Gerente de Depósito Central",
+          key: "gdc",
+          details: {
+            responsibilities: [
+              "Liderar operação do Depósito Central",
+              "Garantir fluxo físico, segurança e 5S do pátio"
+            ]
+          },
+          children: [
+            {
+              title: "Supervisor de Expedição e Recebimento",
+              key: "sup_exp",
+              owner: "Dono da Antecipação de Cargas",
+              details: {
+                owner: "Antecipação de Cargas",
+                responsibilities: [
+                  "Organizar pré-carregamento e docas",
+                  "Sincronizar retorno de veículos com cargas prontas",
+                  "Recebimento e conferência de mercadorias"
+                ]
+              },
+              children: [
+                {
+                  title: "Conferente Líder",
+                  key: "conf_lider",
+                  details: {
+                    responsibilities: [
+                      "Garantir conferência fiel e documentação",
+                      "Orquestrar times de conferência"
+                    ]
+                  },
+                  children: [
+                    { title: "Conferentes de Pré-Carregamento", key: "conf_pre" },
+                    { title: "Operadores de Empilhadeira", key: "ope_emp" },
+                    { title: "Auxiliares de Expedição", key: "aux_exp" },
+                    { title: "Auxiliares de Organização e Limpeza de Pátio", key: "aux_patio" },
+                    { title: "Atendente de Pátio", key: "at_patio" }
+                  ]
+                }
+              ]
+            },
+            { title: "Assistente de Logística", key: "assist_log" },
+            { title: "Motoristas", key: "motoristas" },
+            { title: "Ajudantes de Entrega", key: "ajud_ent" }
+          ]
+        },
+        {
+          title: "Gerente de Depósito Secundário / Costeira",
+          key: "gds",
+          details: {
+            responsibilities: [
+              "Operação local da Costeira (expedição e entregas)",
+              "Interface com Coordenação Geral e lojas"
+            ]
+          },
+          children: [
+            { title: "Conferente Multifuncional", key: "conf_multi" },
+            { title: "Ajudante de Carregamento", key: "ajud_carr" },
+            { title: "Motoristas", key: "motoristas_c" },
+            { title: "Ajudantes de Entrega", key: "ajud_ent_c" }
+          ]
+        },
+        {
+          title: "Responsáveis Locais – Depósitos de Apoio",
+          key: "apoios",
+          details: {
+            responsibilities: [
+              "Operação enxuta de apoio, com foco em agilidade",
+              "Garantir disponibilidade de motorista/local"
+            ]
+          },
+          children: [
+            { title: "Apoio A", key: "ap_a", children: [ { title: "Motorista", key: "mot_ap_a" } ] },
+            { title: "Apoio B", key: "ap_b", children: [ { title: "Motorista", key: "mot_ap_b" } ] }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+/** Render árvore no Explorador (Página 2) */
+const treeEl = document.getElementById('tree');
+
+function nodeTemplate(node){
+  const hasChildren = Array.isArray(node.children) && node.children.length;
+  const wrap = document.createElement('div');
+  wrap.className = 'node';
+
+  const toggle = document.createElement('div');
+  toggle.className = 'toggle';
+  toggle.textContent = hasChildren ? '+' : '•';
+  toggle.title = hasChildren ? 'Expandir/Recolher' : 'Sem filhos';
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.cursor = 'pointer';
+  card.onclick = () => openDrawer(node);
+
+  const role = document.createElement('div');
+  role.className = 'role';
+  role.textContent = node.title;
+
+  card.appendChild(role);
+
+  if(node.owner){
+    const badge = document.createElement('div');
+    badge.className = 'badge amber';
+    badge.textContent = `Dono do ${node.owner.replace(/^Dono do\s*/i,'')}`;
+    card.appendChild(badge);
+  }
+
+  wrap.appendChild(toggle);
+  wrap.appendChild(card);
+
+  if(hasChildren){
+    const kids = document.createElement('div');
+    kids.className = 'children';
+    node.children.forEach(ch => kids.appendChild(nodeTemplate(ch)));
+    wrap.appendChild(kids);
+
+    toggle.addEventListener('click', ()=>{
+      wrap.classList.toggle('open');
+      toggle.textContent = wrap.classList.contains('open') ? '–' : '+';
+    });
+  }
+
+  return wrap;
+}
+
+function renderTree(){
+  treeEl.innerHTML = '';
+  treeEl.appendChild(nodeTemplate(ORG));
+}
+
+/** Expandir / Recolher tudo */
+function setAll(open=true){
+  document.querySelectorAll('.node').forEach(n=>{
+    if(n.querySelector('.children')){
+      if(open){
+        n.classList.add('open');
+        const t = n.querySelector('.toggle'); if(t) t.textContent = '–';
+      }else{
+        n.classList.remove('open');
+        const t = n.querySelector('.toggle'); if(t) t.textContent = '+';
+      }
+    }
+  });
+}
+
+/** Drawer (detalhes) */
+const drawer = document.getElementById('drawer');
+const backdrop = document.getElementById('drawerBackdrop');
+const drawerTitle = document.getElementById('drawerTitle');
+const drawerChips = document.getElementById('drawerChips');
+const drawerContent = document.getElementById('drawerContent');
+
+function openDrawer(node){
+  drawerTitle.textContent = node.title;
+  drawerChips.innerHTML = '';
+
+  if(node.owner){
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.innerHTML = `Dono do <span class="owner">${node.owner.replace(/^Dono do\s*/i,'')}</span>`;
+    drawerChips.appendChild(chip);
+  }
+
+  const resps = (node.details && node.details.responsibilities) ? node.details.responsibilities : [];
+  drawerContent.innerHTML = '';
+
+  if(resps.length){
+    const h = document.createElement('div');
+    h.style.fontWeight='800';
+    h.style.margin='6px 0 4px';
+    h.textContent = 'Responsabilidades principais';
+    drawerContent.appendChild(h);
+
+    const ul = document.createElement('ul'); ul.className = 'ul';
+    resps.forEach(r=>{
+      const li=document.createElement('li'); li.textContent=r; ul.appendChild(li);
+    });
+    drawerContent.appendChild(ul);
+  }else{
+    const p = document.createElement('p');
+    p.textContent = 'Sem detalhamento adicional cadastrado para esta função.';
+    drawerContent.appendChild(p);
+  }
+
+  backdrop.style.display='block';
+  drawer.classList.add('open');
+  drawer.setAttribute('aria-hidden','false');
+}
+
+function closeDrawer(){
+  drawer.classList.remove('open');
+  drawer.setAttribute('aria-hidden','true');
+  backdrop.style.display='none';
+}
+backdrop.addEventListener('click', closeDrawer);
+
+/** Tabs */
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const pid = btn.dataset.page;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(pid).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/** Toolbar eventos */
+document.getElementById('expandAll').addEventListener('click', ()=>setAll(true));
+document.getElementById('collapseAll').addEventListener('click', ()=>setAll(false));
+document.getElementById('goTop').addEventListener('click', ()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+/** Inicializa */
+renderTree();
+</script>
+</body>
+</html>
